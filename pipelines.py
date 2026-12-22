@@ -1,85 +1,116 @@
-"""The same job written three times: pandas, Polars and DuckDB.
+"""Two jobs, each written three times: pandas, Polars and DuckDB.
 
-Steps: read -> filter bad trips -> add columns -> join zone names
-       -> group by borough and hour -> sort -> save as CSV
+Job "hourly":   remove missing PM2.5 readings -> change time to Indian time ->
+                for every state, city and hour: number of readings, average and highest PM2.5
+Job "baddays":  average PM2.5 for every station and day -> for every city: how many
+                station-days were above India's daily limit of 60 µg/m³ (CPCB NAAQS)
+
+Both jobs save their answer as a CSV file.
 """
-ZONES = "data/zones.csv"
-COLS = ["tpep_pickup_datetime", "tpep_dropoff_datetime", "PULocationID",
-        "trip_distance", "fare_amount", "tip_amount", "total_amount"]
-# Fair rule for reading CSV dates: each tool uses its own fastest normal way.
-# Reading the largest CSV: Polars about 4 s when guessing, 0.6 s with a format.
-# pandas is the opposite: about 1.6 s automatic, 4.3 s with this format.
-# DuckDB showed no clear difference, so it stays automatic.
+PM = "PM2.5 (µg/m³)"
+COLS = ["Station ID", "State", "City", "Timestamp", PM]
+LIMIT = 60          # India's 24-hour PM2.5 standard, µg/m³
+IST = 330           # Indian time is UTC + 330 minutes
+# Times in the files are UTC. Parquet marks them as UTC, CSV does not. Every tool
+# first turns them into plain UTC times, then adds 330 minutes. (DuckDB would
+# otherwise apply the computer's own time zone on top, shifting hours twice.)
+# Fair rule for reading CSV dates: each tool uses its own fastest normal way
+# (tested on the taxi data: Polars is much faster when told the format,
+# pandas is faster when it detects the format itself, DuckDB showed no difference).
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 
-def run_pandas(src, out):
+# ---------------- pandas ----------------
+def _pandas_read(src):
     import pandas as pd
     if src.endswith(".csv"):
-        df = pd.read_csv(src, usecols=COLS, parse_dates=COLS[:2])
+        df = pd.read_csv(src, usecols=COLS, parse_dates=["Timestamp"])
     else:
         df = pd.read_parquet(src, columns=COLS)
-    # keep_default_na=False: the zone file has the text "N/A", which pandas
-    # would otherwise treat as missing and silently drop in the group step.
-    zones = pd.read_csv(ZONES, usecols=["LocationID", "Borough"], keep_default_na=False)
+        df["Timestamp"] = df["Timestamp"].dt.tz_localize(None)
+    df = df.dropna(subset=[PM])
+    df["Timestamp"] = df["Timestamp"] + pd.Timedelta(minutes=IST)
+    return df
 
-    df["minutes"] = (df["tpep_dropoff_datetime"] - df["tpep_pickup_datetime"]).dt.total_seconds() / 60
-    df = df[(df["trip_distance"] > 0) & (df["fare_amount"] > 0) & df["minutes"].between(1, 180)]
-    df = df.assign(hour=df["tpep_pickup_datetime"].dt.hour,
-                   tip_pct=df["tip_amount"] / df["fare_amount"] * 100)
-    df = df.merge(zones, left_on="PULocationID", right_on="LocationID")
-    res = (df.groupby(["Borough", "hour"], as_index=False)
-             .agg(trips=("fare_amount", "size"), avg_fare=("fare_amount", "mean"),
-                  avg_minutes=("minutes", "mean"), avg_tip_pct=("tip_pct", "mean"),
-                  revenue=("total_amount", "sum"))
-             .sort_values(["Borough", "hour"]))
+
+def pandas_hourly(src, out):
+    df = _pandas_read(src)
+    df["hour"] = df["Timestamp"].dt.hour
+    res = (df.groupby(["State", "City", "hour"], as_index=False)[PM]
+             .agg(readings="size", avg_pm25="mean", max_pm25="max")
+             .sort_values(["State", "City", "hour"]))
     res.to_csv(out, index=False)
 
 
-def run_polars(src, out):
+def pandas_baddays(src, out):
+    df = _pandas_read(src)
+    df["day"] = df["Timestamp"].dt.date
+    daily = df.groupby(["State", "City", "Station ID", "day"], as_index=False)[PM].mean()
+    daily["bad"] = daily[PM] > LIMIT
+    res = (daily.groupby(["State", "City"], as_index=False)
+                .agg(station_days=("bad", "size"), bad_days=("bad", "sum"))
+                .sort_values(["State", "City"]))
+    res.to_csv(out, index=False)
+
+
+# ---------------- Polars ----------------
+def _polars_read(src):
     import polars as pl
     if src.endswith(".csv"):
-        lf = pl.scan_csv(src).with_columns(pl.col(COLS[:2]).str.to_datetime(DATE_FORMAT))
+        lf = pl.scan_csv(src).with_columns(pl.col("Timestamp").str.to_datetime(DATE_FORMAT))
     else:
-        lf = pl.scan_parquet(src)
-    zones = pl.scan_csv(ZONES).select(pl.col("LocationID").cast(pl.Int64), "Borough")
+        lf = pl.scan_parquet(src).with_columns(pl.col("Timestamp").dt.replace_time_zone(None))
+    return (lf.select(COLS).drop_nulls(PM)
+              .with_columns(pl.col("Timestamp").dt.offset_by(f"{IST}m")))
 
-    res = (lf.select(COLS)
-             .with_columns(pl.col("PULocationID").cast(pl.Int64),
-                           minutes=(pl.col("tpep_dropoff_datetime") - pl.col("tpep_pickup_datetime"))
-                           .dt.total_microseconds() / 60e6)
-             .filter((pl.col("trip_distance") > 0) & (pl.col("fare_amount") > 0)
-                     & pl.col("minutes").is_between(1, 180))
-             .with_columns(hour=pl.col("tpep_pickup_datetime").dt.hour(),
-                           tip_pct=pl.col("tip_amount") / pl.col("fare_amount") * 100)
-             .join(zones, left_on="PULocationID", right_on="LocationID")
-             .group_by("Borough", "hour")
-             .agg(trips=pl.len(), avg_fare=pl.col("fare_amount").mean(),
-                  avg_minutes=pl.col("minutes").mean(), avg_tip_pct=pl.col("tip_pct").mean(),
-                  revenue=pl.col("total_amount").sum())
-             .sort("Borough", "hour")
-             .collect())
+
+def polars_hourly(src, out):
+    import polars as pl
+    res = (_polars_read(src)
+           .group_by("State", "City", hour=pl.col("Timestamp").dt.hour())
+           .agg(readings=pl.len(), avg_pm25=pl.col(PM).mean(), max_pm25=pl.col(PM).max())
+           .sort("State", "City", "hour")
+           .collect())
     res.write_csv(out)
 
 
-def run_duckdb(src, out):
+def polars_baddays(src, out):
+    import polars as pl
+    res = (_polars_read(src)
+           .group_by("State", "City", "Station ID", day=pl.col("Timestamp").dt.date())
+           .agg(pl.col(PM).mean())
+           .group_by("State", "City")
+           .agg(station_days=pl.len(), bad_days=(pl.col(PM) > LIMIT).sum())
+           .sort("State", "City")
+           .collect())
+    res.write_csv(out)
+
+
+# ---------------- DuckDB ----------------
+def _duckdb_run(src, out, query):
     import duckdb
-    duckdb.connect().execute(f"""
-        COPY (
-            WITH t AS (
-                SELECT *, epoch_us(tpep_dropoff_datetime - tpep_pickup_datetime) / 60e6 AS minutes
-                FROM '{src}'
-            )
-            SELECT z.Borough, hour(t.tpep_pickup_datetime) AS hour,
-                   count(*) AS trips, avg(fare_amount) AS avg_fare,
-                   avg(minutes) AS avg_minutes,
-                   avg(tip_amount / fare_amount * 100) AS avg_tip_pct,
-                   sum(total_amount) AS revenue
-            FROM t JOIN '{ZONES}' z ON t.PULocationID = z.LocationID
-            WHERE trip_distance > 0 AND fare_amount > 0 AND minutes BETWEEN 1 AND 180
-            GROUP BY ALL ORDER BY ALL
-        ) TO '{out}' (HEADER)
-    """)
+    readings = f"""
+        SELECT "Station ID" AS station, State, City, "Timestamp"::TIMESTAMP + INTERVAL {IST} MINUTE AS ts, "{PM}" AS pm
+        FROM '{src}' WHERE "{PM}" IS NOT NULL"""
+    con = duckdb.connect()
+    con.execute("SET TimeZone = 'UTC'")
+    con.execute(f"COPY (WITH r AS ({readings}) {query}) TO '{out}' (HEADER)")
 
 
-TOOLS = {"pandas": run_pandas, "polars": run_polars, "duckdb": run_duckdb}
+def duckdb_hourly(src, out):
+    _duckdb_run(src, out, """
+        SELECT State, City, hour(ts) AS hour, count(*) AS readings, avg(pm) AS avg_pm25, max(pm) AS max_pm25
+        FROM r GROUP BY ALL ORDER BY State, City, hour""")
+
+
+def duckdb_baddays(src, out):
+    _duckdb_run(src, out, f"""
+        SELECT State, City, count(*) AS station_days, count_if(pm > {LIMIT}) AS bad_days
+        FROM (SELECT State, City, station, ts::DATE AS day, avg(pm) AS pm FROM r GROUP BY ALL)
+        GROUP BY ALL ORDER BY State, City""")
+
+
+JOBS = {
+    "hourly": {"pandas": pandas_hourly, "polars": polars_hourly, "duckdb": duckdb_hourly},
+    "baddays": {"pandas": pandas_baddays, "polars": polars_baddays, "duckdb": duckdb_baddays},
+}
