@@ -18,13 +18,16 @@ IST = 330           # Indian time is UTC + 330 minutes
 # (tested on the taxi data: Polars is much faster when told the format,
 # pandas is faster when it detects the format itself, DuckDB showed no difference).
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
+# CSV has no column types. Polars guesses them from the first rows, and the full
+# file starts with empty PM2.5 values, so Polars guessed "text" and failed.
+# All three tools are therefore told that PM2.5 is a decimal number.
 
 
 # ---------------- pandas ----------------
 def _pandas_read(src):
     import pandas as pd
     if src.endswith(".csv"):
-        df = pd.read_csv(src, usecols=COLS, parse_dates=["Timestamp"])
+        df = pd.read_csv(src, usecols=COLS, parse_dates=["Timestamp"], dtype={PM: "float64"})
     else:
         df = pd.read_parquet(src, columns=COLS)
         df["Timestamp"] = df["Timestamp"].dt.tz_localize(None)
@@ -57,7 +60,7 @@ def pandas_baddays(src, out):
 def _polars_read(src):
     import polars as pl
     if src.endswith(".csv"):
-        lf = pl.scan_csv(src).with_columns(pl.col("Timestamp").str.to_datetime(DATE_FORMAT))
+        lf = pl.scan_csv(src, schema_overrides={PM: pl.Float64}).with_columns(pl.col("Timestamp").str.to_datetime(DATE_FORMAT))
     else:
         lf = pl.scan_parquet(src).with_columns(pl.col("Timestamp").dt.replace_time_zone(None))
     return (lf.select(COLS).drop_nulls(PM)
@@ -89,9 +92,10 @@ def polars_baddays(src, out):
 # ---------------- DuckDB ----------------
 def _duckdb_run(src, out, query):
     import duckdb
+    table = f"read_csv('{src}', types={{'{PM}': 'DOUBLE'}})" if src.endswith(".csv") else f"'{src}'"
     readings = f"""
         SELECT "Station ID" AS station, State, City, "Timestamp"::TIMESTAMP + INTERVAL {IST} MINUTE AS ts, "{PM}" AS pm
-        FROM '{src}' WHERE "{PM}" IS NOT NULL"""
+        FROM {table} WHERE "{PM}" IS NOT NULL"""
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'")
     con.execute(f"COPY (WITH r AS ({readings}) {query}) TO '{out}' (HEADER)")
