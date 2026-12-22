@@ -1,0 +1,181 @@
+job,tool,size,format,memory_limit,repeat,status,seconds,peak_mb
+baddays,polars,full,parquet,256M,3,ok,0.4532,290.0
+baddays,duckdb,full,csv,512M,1,ok,2.2616,293.6
+hourly,polars,full,parquet,4G,1,ok,0.3234,253.7
+baddays,polars,full,csv,1G,1,ok,1.5691,731.9
+hourly,polars,full,csv,512M,1,out of memory,,
+baddays,pandas,full,parquet,2G,1,out of memory,,
+hourly,pandas,full,csv,4G,2,ok,8.9671,2883.1
+hourly,pandas,full,csv,512M,3,out of memory,,
+hourly,pandas,full,csv,2G,2,out of memory,,
+hourly,polars,full,parquet,256M,1,ok,0.3652,252.3
+hourly,pandas,full,parquet,4G,2,ok,6.1334,3172.6
+baddays,pandas,full,csv,4G,1,ok,11.9458,2883.0
+hourly,duckdb,full,parquet,256M,3,ok,0.7577,97.1
+hourly,pandas,full,csv,1G,1,out of memory,,
+baddays,duckdb,full,parquet,512M,2,ok,0.7125,124.7
+hourly,pandas,full,parquet,1G,3,out of memory,,
+baddays,duckdb,full,parquet,256M,2,ok,0.7539,120.0
+baddays,polars,full,csv,4G,3,ok,1.5728,758.0
+baddays,duckdb,full,csv,4G,3,ok,2.5628,489.5
+hourly,pandas,full,parquet,2G,2,out of memory,,
+baddays,pandas,full,parquet,4G,2,ok,9.1434,3812.4
+baddays,duckdb,full,csv,256M,3,ok,2.8052,259.1
+hourly,duckdb,full,parquet,4G,1,ok,0.7191,110.2
+baddays,pandas,full,csv,256M,2,out of memory,,
+hourly,pandas,full,csv,2G,3,out of memory,,
+hourly,duckdb,full,csv,256M,3,ok,2.4746,236.2
+baddays,duckdb,full,parquet,4G,3,ok,0.7749,145.9
+hourly,polars,full,csv,256M,2,out of memory,,
+hourly,duckdb,full,csv,1G,3,ok,2.5003,299.9
+hourly,duckdb,full,parquet,2G,3,ok,0.6867,108.7
+hourly,polars,full,csv,256M,1,out of memory,,
+baddays,duckdb,full,csv,1G,1,ok,2.2251,364.7
+baddays,polars,full,csv,1G,3,ok,1.43,749.2
+baddays,polars,full,parquet,4G,2,ok,0.4993,341.9
+baddays,polars,full,csv,256M,1,out of memory,,
+baddays,pandas,full,parquet,256M,2,out of memory,,
+hourly,pandas,full,parquet,256M,2,out of memory,,
+hourly,duckdb,full,csv,4G,2,ok,2.2743,421.2
+baddays,pandas,full,parquet,4G,3,ok,8.3392,3821.1
+hourly,pandas,full,csv,4G,1,ok,7.44,2886.3
+baddays,duckdb,full,parquet,2G,2,ok,0.8471,139.4
+hourly,polars,full,parquet,2G,1,ok,0.3825,265.3
+hourly,polars,full,parquet,1G,3,ok,0.3271,255.5
+hourly,pandas,full,parquet,2G,3,out of memory,,
+baddays,polars,full,csv,2G,2,ok,1.7707,789.6
+hourly,pandas,full,csv,256M,2,out of memory,,
+hourly,duckdb,full,csv,4G,3,ok,2.6216,390.3
+hourly,duckdb,full,csv,512M,2,ok,2.7714,328.8
+baddays,pandas,full,parquet,512M,1,out of memory,,
+hourly,polars,full,csv,2G,3,ok,1.3474,698.6
+baddays,polars,full,csv,512M,1,out of memory,,
+hourly,polars,full,csv,512M,2,out of memory,,
+hourly,pandas,full,csv,1G,3,out of memory,,
+hourly,polars,full,parquet,2G,2,ok,0.4591,286.7
+baddays,polars,full,csv,1G,2,ok,1.8913,795.2
+baddays,pandas,full,parquet,2G,3,out of memory,,
+hourly,duckdb,full,parquet,4G,3,ok,1.0034,111.9
+hourly,pandas,full,csv,512M,1,out of memory,,
+hourly,duckdb,full,csv,2G,3,ok,3.1951,360.7
+hourly,pandas,full,parquet,4G,1,ok,5.5186,3386.9
+hourly,pandas,full,csv,256M,3,out of memory,,
+baddays,pandas,full,csv,1G,1,out of memory,,
+hourly,polars,full,parquet,256M,2,ok,0.4488,274.8
+baddays,pandas,full,csv,4G,2,ok,11.5921,2882.9
+baddays,duckdb,full,csv,1G,2,ok,3.6775,365.3
+baddays,pandas,full,parquet,1G,3,out of memory,,
+baddays,duckdb,full,csv,256M,1,ok,2.8342,268.0
+baddays,duckdb,full,parquet,2G,3,ok,0.7809,143.2
+hourly,polars,full,csv,512M,3,out of memory,,
+hourly,pandas,full,parquet,512M,3,out of memory,,
+baddays,pandas,full,csv,512M,1,out of memory,,
+hourly,polars,full,parquet,512M,1,ok,0.3921,253.0
+baddays,duckdb,full,parquet,4G,2,ok,0.9522,146.7
+baddays,pandas,full,parquet,512M,3,out of memory,,
+hourly,pandas,full,csv,512M,2,out of memory,,
+hourly,polars,full,parquet,512M,2,ok,0.3354,253.9
+baddays,polars,full,csv,512M,2,out of memory,,
+hourly,polars,full,csv,1G,2,ok,1.6341,698.4
+hourly,duckdb,full,parquet,1G,1,ok,0.7128,103.1
+baddays,polars,full,parquet,1G,3,ok,0.4791,341.7
+hourly,polars,full,csv,4G,3,ok,1.3914,696.6
+baddays,duckdb,full,csv,2G,1,ok,2.9962,456.4
+baddays,pandas,full,csv,512M,3,out of memory,,
+hourly,pandas,full,csv,256M,1,out of memory,,
+hourly,pandas,full,csv,4G,3,ok,7.7393,2884.0
+baddays,polars,full,parquet,2G,3,ok,0.6497,374.2
+baddays,polars,full,csv,2G,1,ok,1.759,731.7
+baddays,polars,full,csv,256M,2,out of memory,,
+baddays,duckdb,full,parquet,512M,3,ok,0.9707,123.5
+hourly,duckdb,full,parquet,1G,3,ok,0.8131,101.3
+hourly,polars,full,parquet,512M,3,ok,0.4102,263.6
+baddays,polars,full,csv,4G,2,ok,1.6695,731.2
+baddays,duckdb,full,csv,512M,2,ok,3.0208,309.1
+hourly,polars,full,parquet,4G,3,ok,0.7044,217.9
+baddays,duckdb,full,parquet,256M,3,ok,0.9114,118.8
+baddays,duckdb,full,csv,2G,2,ok,2.5358,397.1
+hourly,polars,full,csv,256M,3,out of memory,,
+baddays,pandas,full,csv,512M,2,out of memory,,
+hourly,pandas,full,parquet,512M,2,out of memory,,
+hourly,duckdb,full,csv,2G,1,ok,2.2688,391.7
+baddays,polars,full,csv,2G,3,ok,1.6665,743.1
+hourly,polars,full,parquet,1G,2,ok,0.4837,294.1
+hourly,pandas,full,parquet,256M,1,out of memory,,
+hourly,duckdb,full,csv,1G,2,ok,2.8268,329.6
+hourly,duckdb,full,parquet,512M,3,ok,0.9336,98.9
+hourly,duckdb,full,parquet,256M,2,ok,1.1325,97.5
+baddays,pandas,full,csv,256M,1,out of memory,,
+hourly,duckdb,full,parquet,4G,2,ok,0.94,111.6
+baddays,pandas,full,parquet,256M,3,out of memory,,
+baddays,polars,full,parquet,4G,1,ok,0.4482,335.3
+baddays,polars,full,parquet,1G,1,ok,0.5359,346.2
+hourly,polars,full,csv,1G,3,ok,1.5007,734.7
+baddays,polars,full,parquet,2G,1,ok,0.6305,362.9
+baddays,polars,full,parquet,2G,2,ok,0.5233,348.7
+hourly,duckdb,full,csv,2G,2,ok,2.4825,391.7
+baddays,duckdb,full,parquet,512M,1,ok,0.974,121.3
+baddays,duckdb,full,csv,512M,3,ok,3.0454,308.1
+baddays,polars,full,parquet,512M,1,ok,0.5513,341.8
+hourly,polars,full,csv,1G,1,ok,1.4061,705.0
+baddays,duckdb,full,csv,4G,2,ok,2.4409,457.7
+hourly,pandas,full,parquet,4G,3,ok,5.119,3309.4
+baddays,polars,full,parquet,256M,2,out of memory,,
+hourly,polars,full,csv,4G,1,ok,1.7026,711.0
+baddays,pandas,full,parquet,1G,1,out of memory,,
+baddays,pandas,full,parquet,512M,2,out of memory,,
+hourly,duckdb,full,parquet,256M,1,ok,0.8018,97.4
+hourly,duckdb,full,csv,256M,2,ok,2.7731,236.5
+hourly,polars,full,parquet,2G,3,ok,0.4328,260.4
+hourly,polars,full,parquet,1G,1,ok,0.404,240.3
+baddays,polars,full,parquet,256M,1,ok,0.5378,290.6
+baddays,pandas,full,csv,1G,2,out of memory,,
+hourly,polars,full,parquet,4G,2,ok,0.5558,243.2
+hourly,duckdb,full,csv,4G,1,ok,3.0375,483.2
+baddays,pandas,full,parquet,2G,2,out of memory,,
+baddays,pandas,full,csv,2G,1,out of memory,,
+baddays,duckdb,full,parquet,1G,2,ok,1.016,135.4
+hourly,polars,full,csv,2G,1,ok,2.0481,718.8
+hourly,pandas,full,parquet,1G,2,out of memory,,
+hourly,duckdb,full,parquet,512M,2,ok,0.8716,99.1
+baddays,pandas,full,csv,2G,2,out of memory,,
+hourly,duckdb,full,csv,256M,1,ok,2.7292,265.2
+baddays,pandas,full,parquet,1G,2,out of memory,,
+baddays,polars,full,parquet,4G,3,ok,0.482,358.3
+baddays,duckdb,full,csv,1G,3,ok,2.9976,427.6
+hourly,duckdb,full,parquet,2G,2,ok,0.7901,107.7
+baddays,polars,full,csv,256M,3,out of memory,,
+baddays,pandas,full,parquet,256M,1,out of memory,,
+baddays,pandas,full,csv,1G,3,out of memory,,
+hourly,duckdb,full,parquet,1G,2,ok,0.8393,101.2
+baddays,polars,full,parquet,512M,3,ok,0.4788,332.4
+baddays,polars,full,csv,4G,1,ok,1.6536,710.5
+hourly,pandas,full,csv,2G,1,out of memory,,
+hourly,polars,full,csv,2G,2,ok,1.5567,706.9
+baddays,pandas,full,csv,4G,3,ok,11.1409,2883.9
+baddays,duckdb,full,csv,256M,2,ok,2.79,267.6
+baddays,duckdb,full,parquet,2G,1,ok,0.8073,140.8
+baddays,polars,full,parquet,1G,2,ok,0.4415,321.8
+baddays,duckdb,full,csv,2G,3,ok,3.0106,456.8
+baddays,duckdb,full,csv,4G,1,ok,2.8639,517.4
+hourly,duckdb,full,csv,512M,3,ok,2.6323,296.2
+baddays,duckdb,full,parquet,1G,3,ok,0.9949,137.4
+baddays,pandas,full,csv,256M,3,out of memory,,
+hourly,pandas,full,parquet,256M,3,out of memory,,
+baddays,duckdb,full,parquet,256M,1,ok,1.2427,116.8
+baddays,duckdb,full,parquet,4G,1,ok,1.0431,145.1
+hourly,duckdb,full,csv,512M,1,ok,2.6072,269.7
+hourly,pandas,full,parquet,1G,1,out of memory,,
+hourly,pandas,full,parquet,512M,1,out of memory,,
+baddays,polars,full,parquet,512M,2,ok,0.5673,335.2
+baddays,pandas,full,csv,2G,3,out of memory,,
+hourly,duckdb,full,csv,1G,1,ok,2.9254,330.5
+hourly,polars,full,parquet,256M,3,ok,0.587,275.8
+hourly,duckdb,full,parquet,2G,1,ok,0.8645,104.7
+baddays,pandas,full,parquet,4G,1,ok,8.9564,3766.3
+baddays,duckdb,full,parquet,1G,1,ok,0.8939,134.0
+hourly,pandas,full,csv,1G,2,out of memory,,
+hourly,polars,full,csv,4G,2,ok,1.6152,679.4
+hourly,pandas,full,parquet,2G,1,out of memory,,
+hourly,duckdb,full,parquet,512M,1,ok,0.8642,98.0
+baddays,polars,full,csv,512M,3,out of memory,,
