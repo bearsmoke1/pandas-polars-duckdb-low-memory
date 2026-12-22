@@ -86,8 +86,7 @@ def main(name, repeats):
         rows.append({"job": job, "tool": tool, "size": size, "format": fmt,
                      "memory_limit": limit, "repeat": rep, **r})
         print(f"[{i}/{len(jobs)}] {job} {tool} {size} {fmt} limit={limit}: {r['status']} {r['seconds']}", flush=True)
-    check_same(outdir)
-    with open(f"results/runs_{name}.csv", "w", newline="") as f:
+    with open(f"results/runs_{name}.csv", "w", newline="") as f:   # save first, then check
         w = csv.DictWriter(f, rows[0].keys())
         w.writeheader()
         w.writerows(rows)
@@ -97,6 +96,7 @@ def main(name, repeats):
             **{t: version(t) for t in ["pandas", "polars", "duckdb", "pyarrow"]}}
     with open("results/machine.json", "w") as f:
         json.dump(info, f, indent=2)
+    check_same(outdir)
 
 
 if __name__ == "__main__":

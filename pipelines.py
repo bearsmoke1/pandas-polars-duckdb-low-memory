@@ -10,6 +10,10 @@ Both jobs save their answer as a CSV file.
 PM = "PM2.5 (µg/m³)"
 COLS = ["Station ID", "State", "City", "Timestamp", PM]
 LIMIT = 60          # India's 24-hour PM2.5 standard, µg/m³
+# Some daily averages are exactly 60. Tools add numbers in a different order, so
+# one may get 60.0000000000001 and another 59.9999999999999. "Above the limit"
+# therefore means above 60 + EPS, so all tools agree.
+EPS = 1e-9
 IST = 330           # Indian time is UTC + 330 minutes
 # Times in the files are UTC. Parquet marks them as UTC, CSV does not. Every tool
 # first turns them into plain UTC times, then adds 330 minutes. (DuckDB would
@@ -49,7 +53,7 @@ def pandas_baddays(src, out):
     df = _pandas_read(src)
     df["day"] = df["Timestamp"].dt.date
     daily = df.groupby(["State", "City", "Station ID", "day"], as_index=False)[PM].mean()
-    daily["bad"] = daily[PM] > LIMIT
+    daily["bad"] = daily[PM] > LIMIT + EPS
     res = (daily.groupby(["State", "City"], as_index=False)
                 .agg(station_days=("bad", "size"), bad_days=("bad", "sum"))
                 .sort_values(["State", "City"]))
@@ -83,7 +87,7 @@ def polars_baddays(src, out):
            .group_by("State", "City", "Station ID", day=pl.col("Timestamp").dt.date())
            .agg(pl.col(PM).mean())
            .group_by("State", "City")
-           .agg(station_days=pl.len(), bad_days=(pl.col(PM) > LIMIT).sum())
+           .agg(station_days=pl.len(), bad_days=(pl.col(PM) > LIMIT + EPS).sum())
            .sort("State", "City")
            .collect())
     res.write_csv(out)
@@ -109,7 +113,7 @@ def duckdb_hourly(src, out):
 
 def duckdb_baddays(src, out):
     _duckdb_run(src, out, f"""
-        SELECT State, City, count(*) AS station_days, count_if(pm > {LIMIT}) AS bad_days
+        SELECT State, City, count(*) AS station_days, count_if(pm > {LIMIT + EPS}) AS bad_days
         FROM (SELECT State, City, station, ts::DATE AS day, avg(pm) AS pm FROM r GROUP BY ALL)
         GROUP BY ALL ORDER BY State, City""")
 
