@@ -1,7 +1,7 @@
 # Literature Review
 
 Eight sources on dataframe tools, embedded analytical databases and file formats.
-Each row says what the paper did, what it found, what it leaves open, and how we use it.
+For each source: the problem, method, main finding, open questions, and its relevance to this study.
 
 ## Review matrix
 
@@ -16,7 +16,7 @@ Each row says what the paper did, what it found, what it leaves open, and how we
 | 7 | McKinney. *Data Structures for Statistical Computing in Python.* SciPy 2010 | Python lacked good tools for working with statistical tables. | Describes the design of pandas and compares it with R. | pandas gives powerful in-memory table structures for Python. | Designed for data that fits in memory, before multi-core and very large data became common. | The original paper for our baseline tool, explaining why pandas loads everything into memory. |
 | 8 | Gaffney, Prammer, Brasfield, Hipp, Kennedy, Patel. *SQLite: Past, Present, and Future.* PVLDB 15, 2022 | How does SQLite compare with DuckDB as analytical work grows? | Benchmarks SQLite and DuckDB on transactional, analytical (SSB) and blob workloads, with 1 GB of memory and one thread. | DuckDB is purpose-built for analytics and outperforms SQLite on OLAP. The authors' changes made SQLite up to 4.2 times faster on SSB. | Databases only, with no dataframe libraries. | Independent evidence of DuckDB's analytical design and of testing under a memory limit. |
 
-\* Paper 3 is summarised from its published abstract. Read the full PDF before citing details beyond it.
+\* Summary of [3] is based on its published abstract.
 Polars has no research paper. We cite its documentation (https://docs.pola.rs).
 
 ## Summary of existing work
@@ -31,7 +31,7 @@ We found no study that:
 2. **keeps cutting the memory allowed** (4 GB down to 256 MB) to find the point where each tool stops working; and
 3. uses **large real Indian data**: CPCB air quality, 18.9 million rows.
 
-Our work is a small, practical extension of paper 1. It does not claim to be a new method.
+This study is an empirical extension of [1], not a new method.
 
 ## References (IEEE style)
 [1] A. Mozzillo, L. Zecchini, L. Gagliardelli, A. Aslam, S. Bergamaschi, and G. Simonini, "Evaluation of dataframe libraries for data preparation on a single machine," in *Proc. 28th Int. Conf. Extending Database Technology (EDBT)*, 2025, doi: 10.48786/edbt.2025.27.
