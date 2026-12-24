@@ -79,7 +79,7 @@ Each workload is implemented in all three tools, and all implementations produce
 - Only default configurations were tested. Tuned settings (for example, Polars streaming or DuckDB memory settings) may change the results.
 - Input files were likely in the operating system's page cache, so cold reads from disk are not measured.
 - `VmHWM` includes file-backed pages, which the kernel can reclaim under pressure. This is why a peak slightly above the limit can appear for a run that completed.
-- Run-to-run variation reached a factor of about 1.9 between the fastest and slowest repetition. Medians are reported.
+- Run-to-run variation: on the full dataset the slowest repetition took up to 1.9 times as long as the fastest, and up to 3.4 times for the shortest runs (1 M rows, tenths of a second). Medians are reported.
 
 ## Repository structure
 | Path | Contents |
