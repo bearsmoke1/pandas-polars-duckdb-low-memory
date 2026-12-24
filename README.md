@@ -11,7 +11,7 @@ as data size grows, and finds the smallest memory limit at which each tool can s
 
 ## Dataset
 Central Pollution Control Board (CPCB) continuous ambient air quality data for 2025: 15-minute readings
-from about 600 stations in 33 states and union territories (18,873,362 rows). Seven columns are used:
+from 561 stations in 291 cities across 32 states and union territories (18,873,362 rows). Seven columns are used:
 station, state, city, timestamp, PM2.5, PM10 and NO2. Random samples of 1 M and 5 M rows (seed 42) and the
 full dataset are each stored as CSV and Parquet.
 
