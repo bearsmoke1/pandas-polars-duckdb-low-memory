@@ -23,7 +23,7 @@ def arrow(x1, y1, x2, y2):
     ax.annotate("", (x2, y2), (x1, y1), arrowprops=dict(arrowstyle="-|>", color=LINE, lw=1.3))
 
 
-box(0.2, 3.6, 2.3, 2.2, "1. Data", ["CPCB air quality, 2025", "every 15 minutes", "~600 stations", "18.9 million rows"], "data")
+box(0.2, 3.6, 2.3, 2.2, "1. Data", ["CPCB air quality, 2025", "every 15 minutes", "561 stations", "18.9 million rows"], "data")
 box(3.0, 3.6, 2.5, 2.2, "2. prepare_data.py", ["random samples:", "1 M, 5 M, 18.9 M rows", "each saved as", "CSV and Parquet"], "step")
 box(6.0, 3.6, 2.7, 2.2, "3. benchmark.py", ["random run order", "new process per run", "optional memory limit", "(Linux cgroup, no swap)"], "step")
 box(9.2, 3.6, 2.6, 2.2, "4. pipelines.py", ["same 2 jobs in", "pandas | Polars | DuckDB", "Job 1: hourly PM2.5", "Job 2: bad-air days"], "tool")

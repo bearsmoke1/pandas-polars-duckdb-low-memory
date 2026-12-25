@@ -25,7 +25,7 @@ really needs, and when it stops working**, on large real data.
 4. Give practical advice on which tool to use on low-memory computers.
 
 ## 5. Dataset
-- **Source:** Central Pollution Control Board (CPCB), India: air quality readings for 2025, every 15 minutes from about 600 stations in 33 states and union territories.
+- **Source:** Central Pollution Control Board (CPCB), India: air quality readings for 2025, every 15 minutes from 561 stations in 291 cities across 32 states and union territories.
 - **Access:** the open india-cpcb-aqi project (GitHub), Open Database License.
 - **Size:** 18,873,362 rows. We keep 7 columns: station, state, city, time, PM2.5, PM10, NO2.
 - **Test files:** random samples of 1 million and 5 million rows, plus the full data, each saved as CSV and Parquet. That gives 6 files, from 13 MB to 1.18 GB.
